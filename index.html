@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>추억의 문방구 종이 뽑기판 (450칸)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 상단 고정 현황판 (Sticky Header) -->
+  <header class="status-header">
+    <div class="header-inner">
+      <div class="title-area">
+        <h1>🎯 추억의 문방구 뽑기판</h1>
+        <span class="total-counter" id="totalCounter">남은 뽑기: 450 / 450</span>
+      </div>
+
+      <!-- 등수별 실시간 현황 대시보드 -->
+      <section class="status-board" id="statusBoard" aria-label="등수별 남은 개수 현황">
+        <!-- JS에서 동적으로 등수 카드 렌더링 -->
+      </section>
+
+      <div class="control-area">
+        <button type="button" id="resetBtn" class="btn-reset">뽑기판 초기화</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 메인 뽑기판 영역 -->
+  <main class="board-container">
+    <div class="board-frame">
+      <div class="board-banner">
+        <span>★ 행운의 종이뽑기 ★ 번호를 골라 뜯어보세요!</span>
+      </div>
+      <!-- 450개 뽑기 칸이 렌더링될 그리드 컨테이너 -->
+      <section class="ticket-grid" id="ticketGrid" aria-label="450칸 뽑기판"></section>
+    </div>
+  </main>
+
+  <!-- 종이 뽑기 연출 모달 (Overlay) -->
+  <div class="modal-overlay" id="modalOverlay" aria-hidden="true">
+    <!-- 고순위 당첨 시 컨페티(폭죽) 파티클 컨테이너 -->
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <div class="modal-content" id="modalContent">
+      <p class="ticket-number-label" id="modalTicketNumber">No. 1</p>
+
+      <!-- CSS 3D 종이 접기/펼치기 연출 컨테이너 -->
+      <div class="paper-stage">
+        <div class="paper-wrapper" id="paperWrapper">
+          <!-- 펼쳐진 종이 안쪽 (결과면: 등수만 표시) -->
+          <div class="paper-inside" id="paperInside">
+            <div class="rank-badge" id="modalRankBadge">1등</div>
+          </div>
+          <!-- 접혀있는 종이 겉면 (윗뚜껑) -->
+          <div class="paper-flap" id="paperFlap">
+            <div class="flap-pattern">
+              <span>행운뽑기</span>
+              <small>뜯는 곳</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-close-modal" id="closeModalBtn">확인 (닫기)</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

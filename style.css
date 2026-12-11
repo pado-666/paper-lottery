@@ -1,0 +1,525 @@
+/* =========================================
+   1. 기본 리셋 및 테마 변수 설정
+   ========================================= */
+:root {
+  --bg-page: #fdf6e3;
+  --board-outer: #d9531e;
+  --board-inner: #f7b731;
+  --board-border: #8c2d04;
+  --paper-front: #fffdf5;
+  --paper-shadow: #d1c7ac;
+  --hole-bg: #3b2618;
+  --text-dark: #2c1e16;
+
+  /* 등수별 포인트 컬러 */
+  --rank-1: #ffd700;
+  --rank-2: #e0e6ed;
+  --rank-3: #cd7f32;
+  --rank-4: #4a90e2;
+  --rank-5: #7f8c8d;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+  background-color: var(--bg-page);
+  background-image: radial-gradient(#e5d8b0 1px, transparent 1px);
+  background-size: 20px 20px;
+  color: var(--text-dark);
+  min-height: 100vh;
+  padding-bottom: 60px;
+}
+
+/* =========================================
+   2. 상단 고정 현황판 (Sticky Header)
+   ========================================= */
+.status-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: linear-gradient(135deg, #c0392b 0%, #d35400 100%);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  border-bottom: 4px solid #7e2200;
+  padding: 12px 16px;
+}
+
+.header-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title-area {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title-area h1 {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  text-shadow: 1px 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.total-counter {
+  font-size: 0.85rem;
+  color: #ffeaa7;
+  font-weight: 600;
+}
+
+/* 등수별 현황판 카드 목록 */
+.status-board {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.rank-card {
+  background: #fff9e6;
+  color: var(--text-dark);
+  border: 2px solid #f39c12;
+  border-radius: 8px;
+  padding: 6px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 82px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  transition: all 0.25s ease;
+}
+
+.rank-card .rank-name {
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-bottom: 2px;
+}
+
+.rank-card[data-rank="1"] .rank-name { background: #ffd700; color: #5c4300; }
+.rank-card[data-rank="2"] .rank-name { background: #dfe6e9; color: #2d3436; }
+.rank-card[data-rank="3"] .rank-name { background: #e17055; color: #fff; }
+.rank-card[data-rank="4"] .rank-name { background: #74b9ff; color: #093566; }
+.rank-card[data-rank="5"] .rank-name { background: #b2bec3; color: #2d3436; }
+
+.rank-card .rank-count {
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 소진된 등수(0개) 비활성화 처리 */
+.rank-card.sold-out {
+  opacity: 0.42;
+  filter: grayscale(100%);
+  transform: scale(0.96);
+  background: #d5d5d5;
+  border-color: #999;
+}
+
+/* 초기화 버튼 */
+.btn-reset {
+  background: #2d3436;
+  color: #fff;
+  border: 2px solid #636e72;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.btn-reset:hover {
+  background: #1e272e;
+  border-color: #ffeaa7;
+}
+
+.btn-reset:active {
+  transform: scale(0.96);
+}
+
+/* =========================================
+   3. 메인 뽑기판 (450칸 Grid)
+   ========================================= */
+.board-container {
+  max-width: 1140px;
+  margin: 24px auto 0;
+  padding: 0 12px;
+}
+
+.board-frame {
+  background: var(--board-outer);
+  border: 6px solid var(--board-border);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25), inset 0 0 15px rgba(0, 0, 0, 0.3);
+}
+
+.board-banner {
+  background: linear-gradient(90deg, #f1c40f, #f39c12, #f1c40f);
+  border: 3px solid var(--board-border);
+  border-radius: 10px;
+  text-align: center;
+  padding: 10px;
+  margin-bottom: 14px;
+  font-weight: 900;
+  font-size: 1.15rem;
+  color: #5c1900;
+  letter-spacing: 0.5px;
+  box-shadow: 0 3px 0 var(--board-border);
+}
+
+/* 450칸 기본 그리드: 가로 18칸 x 세로 25줄 = 450칸 */
+.ticket-grid {
+  display: grid;
+  grid-template-columns: repeat(18, 1fr);
+  gap: 5px;
+  background: var(--board-inner);
+  padding: 10px;
+  border-radius: 10px;
+  border: 3px solid var(--board-border);
+}
+
+@media (max-width: 960px) {
+  .ticket-grid {
+    grid-template-columns: repeat(15, 1fr);
+    gap: 4px;
+  }
+}
+
+@media (max-width: 600px) {
+  .ticket-grid {
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+    padding: 6px;
+  }
+  .header-inner {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* 개별 뽑기 칸 스타일 (미개봉 상태: 입체 종이 버튼) */
+.ticket-cell {
+  aspect-ratio: 1 / 1;
+  background: linear-gradient(145deg, #fffef9 0%, #f5ebd6 100%);
+  border: 1.5px solid #bfa77a;
+  border-bottom: 3px solid #9e8456;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #4a3520;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+
+.ticket-cell:hover:not(.opened) {
+  transform: translateY(-2px) scale(1.06);
+  background: #fff9db;
+  border-color: #e67e22;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+  z-index: 2;
+}
+
+.ticket-cell:active:not(.opened) {
+  transform: translateY(1px) scale(0.97);
+}
+
+/* 이미 뽑힌 칸 스타일 (뜯겨 나간 어두운 빈 홈 + 뽑혔던 등수) */
+.ticket-cell.opened {
+  background: var(--hole-bg);
+  border: 1px solid #24160d;
+  border-bottom: 1px solid #24160d;
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.75);
+  cursor: default;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ticket-cell.opened .cell-num {
+  font-size: 0.55rem;
+  color: #8c7361;
+  line-height: 1;
+}
+
+.ticket-cell.opened .cell-rank {
+  font-size: 0.72rem;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.ticket-cell.opened[data-rank="1"] .cell-rank { color: #ffd700; text-shadow: 0 0 4px rgba(255, 215, 0, 0.6); }
+.ticket-cell.opened[data-rank="2"] .cell-rank { color: #dfe6e9; }
+.ticket-cell.opened[data-rank="3"] .cell-rank { color: #ff9f43; }
+.ticket-cell.opened[data-rank="4"] .cell-rank { color: #74b9ff; }
+.ticket-cell.opened[data-rank="5"] .cell-rank { color: #a4b0be; }
+
+/* =========================================
+   4. 종이 뽑기 모달 및 3D 펼치기 애니메이션
+   ========================================= */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 12, 6, 0.78);
+  backdrop-filter: blur(3px);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-content {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+}
+
+.ticket-number-label {
+  background: #f39c12;
+  color: #fff;
+  font-weight: 800;
+  font-size: 1rem;
+  padding: 4px 16px;
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* 3D 원근감 무대 */
+.paper-stage {
+  perspective: 1100px;
+  width: 280px;
+  height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.paper-wrapper {
+  position: relative;
+  width: 260px;
+  height: 300px;
+  transform-style: preserve-3d;
+  animation: popInPaper 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes popInPaper {
+  0% { transform: scale(0.4) rotate(-8deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* 펼쳐진 종이 본체 (결과가 적힌 면) */
+.paper-inside {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #fffef8 0%, #f7efd8 100%);
+  border: 3px dashed #c4a978;
+  border-radius: 8px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+  background-image: linear-gradient(
+    to bottom,
+    transparent 49%,
+    rgba(160, 130, 80, 0.22) 50%,
+    transparent 51%
+  );
+}
+
+.rank-badge {
+  font-size: 3.8rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+/* 반으로 접혀있다가 위로 펼쳐지는 종이 겉면 (Flap) */
+.paper-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #f6e58d 0%, #f0932b 100%);
+  border: 3px solid #b35c00;
+  border-radius: 8px;
+  transform-origin: top center;
+  backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  z-index: 3;
+}
+
+.flap-pattern {
+  border: 2px dashed rgba(92, 35, 0, 0.45);
+  padding: 24px 36px;
+  border-radius: 8px;
+  text-align: center;
+  color: #5c2300;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.flap-pattern span {
+  font-size: 1.6rem;
+  font-weight: 900;
+}
+
+.flap-pattern small {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+/* 종이 펼쳐지는 애니메이션 트리거 */
+.paper-wrapper.unfold .paper-flap {
+  animation: unfoldFlap 0.75s cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+}
+
+@keyframes unfoldFlap {
+  0% {
+    transform: rotateX(0deg);
+  }
+  45% {
+    transform: rotateX(85deg);
+  }
+  100% {
+    transform: rotateX(180deg);
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* =========================================
+   5. 등수별 모달 시각적 차별화 (1~3등 화려함 vs 4~5등 깔끔함)
+   ========================================= */
+.paper-inside.tier-1 {
+  background: radial-gradient(circle, #fffbe0 0%, #ffeaa7 65%, #fdcb6e 100%);
+  border: 4px solid #f1c40f;
+  animation: glowGold 1.2s infinite alternate;
+}
+.paper-inside.tier-1 .rank-badge {
+  color: #d35400;
+  text-shadow: 0 2px 0 #fff, 0 0 18px rgba(241, 196, 15, 0.9);
+}
+
+.paper-inside.tier-2 {
+  background: radial-gradient(circle, #ffffff 0%, #dfe6e9 75%, #b2bec3 100%);
+  border: 4px solid #7f8c8d;
+  animation: glowSilver 1.2s infinite alternate;
+}
+.paper-inside.tier-2 .rank-badge {
+  color: #2d3436;
+  text-shadow: 0 2px 0 #fff, 0 0 12px rgba(116, 185, 255, 0.8);
+}
+
+.paper-inside.tier-3 {
+  background: radial-gradient(circle, #fff5eb 0%, #fab1a0 80%, #e17055 100%);
+  border: 4px solid #d35400;
+  animation: glowBronze 1.2s infinite alternate;
+}
+.paper-inside.tier-3 .rank-badge {
+  color: #8c2d04;
+  text-shadow: 0 1px 0 #fff;
+}
+
+.paper-inside.tier-4 .rank-badge { color: #0984e3; }
+.paper-inside.tier-5 .rank-badge { color: #636e72; }
+
+@keyframes glowGold {
+  from { box-shadow: 0 0 15px #f1c40f, 0 0 30px #f39c12; }
+  to   { box-shadow: 0 0 30px #ffeaa7, 0 0 55px #f1c40f; }
+}
+@keyframes glowSilver {
+  from { box-shadow: 0 0 12px #dfe6e9, 0 0 24px #74b9ff; }
+  to   { box-shadow: 0 0 24px #ffffff, 0 0 40px #74b9ff; }
+}
+@keyframes glowBronze {
+  from { box-shadow: 0 0 12px #e17055, 0 0 22px #fab1a0; }
+  to   { box-shadow: 0 0 22px #ff7675, 0 0 35px #e17055; }
+}
+
+.btn-close-modal {
+  background: #f1c40f;
+  color: #3d2200;
+  border: 3px solid #8c2d04;
+  border-radius: 10px;
+  padding: 10px 32px;
+  font-size: 1rem;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #8c2d04;
+  transition: transform 0.1s;
+}
+
+.btn-close-modal:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #8c2d04;
+}
+
+/* =========================================
+   6. 컨페티 (폭죽 파티클) 애니메이션
+   ========================================= */
+.confetti-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+
+.confetti-piece {
+  position: absolute;
+  width: 10px;
+  height: 16px;
+  top: -20px;
+  opacity: 0.95;
+  animation: confettiFall linear forwards;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh) rotate(720deg) scale(0.8);
+    opacity: 0;
+  }
+}
